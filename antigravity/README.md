@@ -1,10 +1,10 @@
-# Model Coach pour Antigravity (`agy`)
+# Model Coach for Antigravity (`agy`)
 
-Plugin 100 % texte (**zéro script, zéro hook**) pour Google Antigravity CLI (`agy`) : s'appuie sur la balise native `<USER_SETTINGS_CHANGE>` pour calibrer **`Hydrogen` / `Neon (Low → XHigh)` / `Carbon (Medium / High)`** et protéger le cache KV et le quota.
+100% plain-text plugin (**zero scripts, zero hooks**) for Google Antigravity CLI (`agy`): uses the native `<USER_SETTINGS_CHANGE>` tag to calibrate **`Hydrogen` / `Neon (Low → XHigh)` / `Carbon (Medium / High)`** and protect your KV cache and quota. Replies automatically in your language.
 
-## Installation (10 secondes)
+## Install (10 seconds)
 
-Copie simplement le dossier `antigravity/` dans `~/.gemini/config/plugins/model-coach/` :
+Copy `plugin.json` and `rules/` into `~/.gemini/config/plugins/model-coach/`:
 
 ```bash
 git clone https://github.com/d3n3m4/model-coach.git
@@ -12,10 +12,10 @@ mkdir -p ~/.gemini/config/plugins/model-coach
 cp -r model-coach/antigravity/plugin.json model-coach/antigravity/rules ~/.gemini/config/plugins/model-coach/
 ```
 
-Ou demande directement à `agy` :
-> *« Copie `antigravity/plugin.json` et `antigravity/rules/AGENTS.md` de https://github.com/d3n3m4/model-coach dans `~/.gemini/config/plugins/model-coach/`. »*
+Or ask `agy` directly:
+> *"Copy `antigravity/plugin.json` and `antigravity/rules/AGENTS.md` from https://github.com/d3n3m4/model-coach into `~/.gemini/config/plugins/model-coach/`."*
 
-## Désinstallation
+## Uninstall
 
 ```bash
 rm -rf ~/.gemini/config/plugins/model-coach

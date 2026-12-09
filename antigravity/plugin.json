@@ -1,6 +1,6 @@
 {
   "name": "model-coach",
-  "description": "Garde-fou pédagogique : coupe-circuit sur les questions pré-vol modèle/effort, escalade Neon High -> Neon XHigh -> Carbon, et protection du cache KV / quota.",
+  "description": "Low-noise model & effort guardrail for Antigravity CLI: zero-tool pre-flight calibration, Neon High -> Neon XHigh -> Carbon escalation, and KV-cache/quota protection.",
   "version": "1.1.0",
   "author": {
     "name": "denema"

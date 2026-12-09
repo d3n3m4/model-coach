@@ -1,30 +1,30 @@
 # Model Coach (`model-coach`)
 
-Règles pédagogiques (anti-bruit) pour choisir le bon couple **modèle × effort** dans tes CLI IA et protéger ton quota / cache KV — sans rien deviner ni réinventer les capacités réelles de chaque outil.
+Low-noise coaching rules to pick the right **model × effort** pair in your AI coding CLIs — protecting your quota, prompt cache (KV cache), and latency without guessing or inventing capabilities.
 
-> Techniquement, ce ne sont pas des *skills* invoquées à la demande mais des **règles permanentes** silencieuses tant que ton réglage colle à la tâche, qui n'interviennent qu'en cas de question pré-vol, de changement manuel, de charnière de phase ou d'oubli coûteux.
+> Technically, these are not on-demand *skills* — they are **permanent rules** that stay completely silent whenever your setting matches the task, stepping in only on pre-flight calibration questions, manual switches, phase transitions, or expensive oversights. Both rules automatically **reply in the user's language**.
 
-## Outils pris en charge
+## Supported CLIs
 
-| Outil | Dossier | Gamme couverte | Mécanisme |
+| Tool | Directory | Lineup covered | Mechanism |
 |---|---|---|---|
-| **Claude Code** (`≥ 2.1`) | [`claude-code/`](claude-code/) | `Haiku 5.5` / `Sonnet 5.5` / `Opus 5.5` / `Fable 5.2` + `opusplan` × `/effort` (`low` → `max`) | Règle texte seul **ou** + 2 micro-hooks `sh`/`jq` (détection effort, contexte et quotas `5 h / 7 j`, zéro réseau) |
-| **Antigravity CLI** (`agy`) | [`antigravity/`](antigravity/) | `Hydrogen` / `Neon (Low → XHigh)` / `Carbon (Medium / High)` | Plugin 100 % texte (**zéro script**, lecture native de `<USER_SETTINGS_CHANGE>`) |
+| **Claude Code** (`≥ 2.1`) | [`claude-code/`](claude-code/) | `Haiku 5.5` / `Sonnet 5.5` / `Opus 5.5` / `Fable 5.2` + `opusplan` × `/effort` (`low` → `max`) | Plain-text rule **or** + 2 tiny `sh`/`jq` hooks (live effort, context & `5h / 7d` quota detection, zero network calls) |
+| **Antigravity CLI** (`agy`) | [`antigravity/`](antigravity/) | `Hydrogen` / `Neon (Low → XHigh)` / `Carbon (Medium / High)` | 100% plain-text plugin (**zero scripts**, reads native `<USER_SETTINGS_CHANGE>`) |
 
-## Ce que ça apporte dans les deux cas
+## What you get in both
 
-- **Coupe-circuit pré-vol à 0 outil** : une question *« fable ou opus ? »*, *« carbon ou neon ? »*, *« quel effort ? »* reçoit une réponse en 2–3 lignes et suspend l'exécution jusqu'au feu vert.
-- **Frein d'urgence `🛑`** : stoppe avant une écriture sur un modèle trop faible ou avant d'enchaîner des outils routiniers par oubli sur le sommet de gamme (`Fable` / `Carbon`).
-- **Réflexes cache KV propres à chaque plateforme** :
-  - Sur **Claude Code**, changer `/effort` sur le même modèle garde le cache chaud (pousser `Opus` en `xhigh`/`max` avant de payer le rebuild de cache `2×` vers `Fable`).
-  - Sur **Antigravity**, tout changement de modèle **ou d'effort** invalide le cache → éviter le micro-yo-yo sur fil long.
-- **Délégation aux sous-agents légers** (`haiku` / `flash`) pour les fouilles quand le parent tourne sur un modèle coûteux, et **charnières proactives** en fin de plan/diagnostic pour penser à redescendre.
+- **Zero-tool pre-flight circuit breaker**: asking *"fable or opus?"*, *"carbon or neon?"*, or *"what effort?"* returns a 2–3 line recommendation and stops immediately without running any tools.
+- **Emergency brake (`🛑`)**: halts before writing code on an underpowered model, or before chaining routine tool turns by mistake on the top-tier model (`Fable` / `Carbon`).
+- **Platform-accurate KV cache awareness**:
+  - In **Claude Code**, changing `/effort` on the same model keeps the prompt cache warm (escalate `Opus` to `xhigh`/`max` before paying Fable's `2×` cold cache write).
+  - In **Antigravity**, changing either model **or** effort invalidates the cache — avoid micro-toggling effort on long threads.
+- **Lightweight subagent delegation** (`haiku` / `flash`) for codebase searches while the parent runs on an expensive model, plus **proactive handoffs** after plans/diagnostics so you remember to step back down.
 
-## Installation rapide
+## Quick install
 
-- **Claude Code** : voir [`claude-code/README.md`](claude-code/README.md) (Option A texte seul sans script, ou Option B complète).
-- **Antigravity (`agy`)** : voir [`antigravity/README.md`](antigravity/README.md) (copie de 2 fichiers texte).
+- **Claude Code**: see [`claude-code/README.md`](claude-code/README.md) (Option A plain-text only with zero scripts, or Option B full setup).
+- **Antigravity (`agy`)**: see [`antigravity/README.md`](antigravity/README.md) (copy 2 plain-text files).
 
-## Licence
+## License
 
-MIT — voir [`LICENSE`](LICENSE).
+MIT — see [`LICENSE`](LICENSE).
