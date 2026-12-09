@@ -1,0 +1,4 @@
+.DS_Store
+*.bak
+hooks/.state/
+hooks/statusline-chain
