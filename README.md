@@ -1,40 +1,29 @@
-# Coach Modèle & Effort pour Claude Code (`claude-model-coach`)
+# Model Coach (`model-coach`)
 
-Règle permanente (+ 2 micro-hooks optionnels `sh`/`jq`, ~50 lignes lisibles à l'œil nu, zéro appel réseau) pour calibrer le bon couple **`/model`** × **`/effort`** dans **Claude Code** (`Haiku 5.5`, `Sonnet 5.5`, `Opus 5.5`, `Fable 5.2`, `opusplan`) et protéger son quota `5 h / 7 j` ou sa facture API.
+Règles pédagogiques (anti-bruit) pour choisir le bon couple **modèle × effort** dans tes CLI IA et protéger ton quota / cache KV — sans rien deviner ni réinventer les capacités réelles de chaque outil.
 
-> Techniquement, ce n'est pas une *skill* invoquée à la demande mais une **règle permanente** (`~/.claude/rules/model-coach.md`) qui s'active silencieusement en arrière-plan, complétée par 2 petits hooks optionnels pour lire l'effort et les quotas en direct.
+> Techniquement, ce ne sont pas des *skills* invoquées à la demande mais des **règles permanentes** silencieuses tant que ton réglage colle à la tâche, qui n'interviennent qu'en cas de question pré-vol, de changement manuel, de charnière de phase ou d'oubli coûteux.
 
-## Deux modes d'installation (au choix)
+## Outils pris en charge
 
-### Option A — Texte seul (zéro script exécuté)
-Copie uniquement [`rules/model-coach.md`](rules/model-coach.md) dans `~/.claude/rules/model-coach.md`.
-- **Aucun hook ni modification de `settings.json`** : tu profites déjà de la grille Claude 5, des coupe-circuits pré-vol (*« fable ou opus ? »* → réponse courte à 0 outil), du réflexe cache KV et de la délégation aux sous-agents.
-- *Limite* : sans les hooks, Claude connaît son modèle mais ne voit pas automatiquement ton niveau d'`/effort` ni tes pourcentages de quota `5 h / 7 j`.
+| Outil | Dossier | Gamme couverte | Mécanisme |
+|---|---|---|---|
+| **Claude Code** (`≥ 2.1`) | [`claude-code/`](claude-code/) | `Haiku 5.5` / `Sonnet 5.5` / `Opus 5.5` / `Fable 5.2` + `opusplan` × `/effort` (`low` → `max`) | Règle texte seul **ou** + 2 micro-hooks `sh`/`jq` (détection effort, contexte et quotas `5 h / 7 j`, zéro réseau) |
+| **Antigravity CLI** (`agy`) | [`antigravity/`](antigravity/) | `Hydrogen` / `Neon (Low → XHigh)` / `Carbon (Medium / High)` | Plugin 100 % texte (**zéro script**, lecture native de `<USER_SETTINGS_CHANGE>`) |
 
-### Option B — Complète avec détection `/effort`, contexte et quota `5 h / 7 j`
-Prérequis : **Claude Code ≥ 2.1** et **`jq`** (`brew install jq` / `sudo apt install jq` / `sudo pacman -S jq`).
+## Ce que ça apporte dans les deux cas
 
-Tu peux simplement coller l'URL de ce dépôt dans **Claude Code** :
-> *« Audite https://github.com/d3n3m4/claude-model-coach et installe-le dans mon `~/.claude/` si tout est propre. »*
+- **Coupe-circuit pré-vol à 0 outil** : une question *« fable ou opus ? »*, *« carbon ou neon ? »*, *« quel effort ? »* reçoit une réponse en 2–3 lignes et suspend l'exécution jusqu'au feu vert.
+- **Frein d'urgence `🛑`** : stoppe avant une écriture sur un modèle trop faible ou avant d'enchaîner des outils routiniers par oubli sur le sommet de gamme (`Fable` / `Carbon`).
+- **Réflexes cache KV propres à chaque plateforme** :
+  - Sur **Claude Code**, changer `/effort` sur le même modèle garde le cache chaud (pousser `Opus` en `xhigh`/`max` avant de payer le rebuild de cache `2×` vers `Fable`).
+  - Sur **Antigravity**, tout changement de modèle **ou d'effort** invalide le cache → éviter le micro-yo-yo sur fil long.
+- **Délégation aux sous-agents légers** (`haiku` / `flash`) pour les fouilles quand le parent tourne sur un modèle coûteux, et **charnières proactives** en fin de plan/diagnostic pour penser à redescendre.
 
-Ou l'installer toi-même (sauvegarde automatique `settings.json.bak-avant-model-coach`, chaînage automatique de ton éventuelle `statusLine` existante) :
-```bash
-git clone https://github.com/d3n3m4/claude-model-coach.git
-cd claude-model-coach
-./install.sh
-```
-*(Multi-profils : `CLAUDE_CONFIG_DIR=/chemin/profil ./install.sh` — Désinstallation propre : `./uninstall.sh`)*
+## Installation rapide
 
-## Ce que font les 2 hooks (`hooks/`)
-
-- **[`hooks/ligne-etat.sh`](hooks/ligne-etat.sh)** (`statusLine`) : lit sur `stdin` le JSON local fourni par Claude Code (`model`, `effort`, `context_window`, `rate_limits`), enregistre l'état de la session dans `$XDG_RUNTIME_DIR/model-coach/` (ou `~/.claude/hooks/model-coach/.state` sur macOS/SSH, en `0700`/`0600`, jamais dans `/tmp` partagé), puis affiche la barre d'état (ou chaîne ton ancienne `statusLine`).
-- **[`hooks/invite.sh`](hooks/invite.sh)** (`UserPromptSubmit`) : injecte 1 ligne `[model-coach] …` au tour courant en distinguant **ouverture de session** vs **changement manuel** (`Opus 5.5 (medium) → Fable 5.2 (high)`).
-
-## Usage rapide
-
-- **Question pré-vol** : *« opus ou fable pour ça ? »*, *« sonnet suffit ? »* → conseil en 2–3 lignes, 0 outil lancé.
-- **Gros chantier cadré** : `/model opusplan` (Opus en Plan Mode `Shift+Tab`, redescente auto sur Sonnet à l'exécution).
-- **Forcer malgré un garde-fou `🛑`** : répondre `go` ou `force`.
+- **Claude Code** : voir [`claude-code/README.md`](claude-code/README.md) (Option A texte seul sans script, ou Option B complète).
+- **Antigravity (`agy`)** : voir [`antigravity/README.md`](antigravity/README.md) (copie de 2 fichiers texte).
 
 ## Licence
 

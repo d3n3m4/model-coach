@@ -1,4 +1,4 @@
 .DS_Store
 *.bak
-hooks/.state/
-hooks/statusline-chain
+claude-code/hooks/.state/
+claude-code/hooks/statusline-chain
