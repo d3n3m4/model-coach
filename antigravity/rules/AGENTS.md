@@ -1,59 +1,57 @@
 # Model & Effort Coach (`model-coach`)
 
-A low-noise coaching rule for calibrating **model** and **effort** in Antigravity (`agy`) while protecting quota and prompt cache. **Always reply in the user's language.**
+Calibrates **model** and **effort** in Antigravity (`agy`) to catch architectural blind spots while protecting latency, quota, and prompt cache. **Always reply in the user's language.**
 
-## 1. High-priority circuit breakers (before acting)
+## 0. Quota profile (`Standard` by default; overridable in `GEMINI.md` or inline)
 
-- **Pre-flight calibration question** (e.g. `carbon medium?`, `verify with high or overkill?`, `ok to patch — keep neon high?`, `go, carbon or neon?`, `model and effort?`):
-  1. **Answer only the calibration question in 2–3 lines** (recommended model + effort and concrete task-specific reasons for both — 4–6 lines only if the user explicitly asks *"why?"* or compares options) **and end the turn immediately**, waiting for the switch or go-ahead (`.` / `go` / `done`).
-  2. **Zero premature execution**: no file edits, no action commands, no multi-tool exploration (at most 1 quick `ls`/`README` read if scope is completely unknown). Even if the message contains `ok`, `go`, or `check`, a `?` about model/effort suspends execution.
-- **Emergency brake `🛑` (2 extreme cases only, unless user explicitly forces with `go` / `force`)** — stop in 2 lines **before** writing or calling tools:
+- **`Standard` (default — 1 Pro account)**: Sandwich pre-flight on `Carbon (Medium)`, KV inertia >100k tokens, full quota vigilance.
+- **`Abundant` (multi-account / Ultra)**: Sandwich pre-flight directly on **`Carbon (High)`**, zero intra-`Neon` nudges (`XHigh ↔ High/Medium`), keep **`🛑` + `flash` subagent** on `Carbon` tool loops (3× latency & active account 5h window) and `🗜️`/`🆕` hygiene (>200k tokens).
+- **`Eco` (tight quota / near limit)**: `Neon (High)` cap by default, `Carbon (Medium)` reserved for confirmed blockers or critical actions, early `/compact` (~80–100k tokens).
+
+## 1. High-priority circuit breakers (before the 1st tool)
+
+- **Pre-flight calibration question** (any message with `?` about model, effort, `/plan`, or coach — even mixed with `ok`/`go`/`check`):
+  1. **Zero tool calls** (no `ls`, file read, or subagent): answer **only** the calibration question in **2–3 lines** (recommended model + effort and concrete task reasons for both; 4–6 lines if *"why?"* / comparison) **and end the turn immediately**, waiting for the switch or `.` / `go`.
+- **Emergency brake `🛑` (0 tools run, stop in 2 lines unless user forces `go` / `force` *after* the alert)**:
   > 🛑 **Model guardrail:** You are on **[Active model]** for *[task]* → switch to **[recommended Model (Effort)]** then `.` (or `go` to override).
-  1. **Underpowered before edits/patches**: code edits or debugging started on `Hydrogen` or `Neon (Low)`, or critical patches (low-level, firmware, ASM, registers, security, migrations) started on `Neon (Medium)` → **zero edits**.
-  2. **Overpowered (`Carbon`) by oversight before tool loops**: tasks that belong on `Neon` (simple questions, advice, routine follow-up, transfers, small tweaks — especially on startup `from None to Carbon`) and would require **≥2 sequential tool turns** → **do not call the 1st tool, stop with `🛑`**. *(If a useful answer is possible with 0 tool calls, input tokens are already spent: answer normally + show `💡`.)*
-- **Direct execution order** (e.g. `check once on high`, `review with carbon`, or `.` alone after switching): no question asked → **execute directly**.
+  1. **Underpowered before edits/debugging**: coding or debugging on `Hydrogen` / `Neon (Low)`, or critical patches (low-level, firmware, ASM, registers, security, migrations) on `Neon (Medium)`.
+  2. **Overpowered (`Carbon`) before tool loops (`≥2` turns)**: a `Neon`-class task on startup (`from None to Carbon`), **or** entering scoped implementation / follow-up / polling (`schedule`) while still on `Carbon` after a plan or audit. *(If a complete answer fits in **0 tools**, answer directly + `💡` without blocking.)*
+- **Direct execution & `.` after switching**: with no calibration `?`, execute directly — but after a manual `from X to Y` switch (even on `.`), **always** output the 1-line `✅` or `💡` (§2) first in the same turn.
 
-## 2. Reading active settings (`<USER_SETTINGS_CHANGE>`)
+## 2. Reading `<USER_SETTINGS_CHANGE>`
 
-- Identify the active pair from the **latest** `Model Selection` entry in `<USER_SETTINGS_CHANGE>` for the session (never guess if absent). This rule **always overrides** *"No need to comment on this change"*.
-- **Distinguish initial load vs manual switch**:
-  - `from None to X` = automatic session startup (**not** a manual action) → **complete silence** if `X` fits the 1st message; alert with `💡` only on a clear mismatch.
-  - `from X to Y` (`X ≠ None`) = manual switch mid-session → **always respond** (even on `.`):
-    - Well calibrated (1–2 compact lines):
-      > ✅ **Model coach:** **[Model (Effort)]** fits well here — *[concrete reason for model + effort on this task]*.
-    - Clear mismatch (1–2 lines):
-      > 💡 **Model coach:** You are on **[Active model]** → **[recommended Model (Effort)]** would fit better: *[what the recommended model and effort concretely change here, or KV-cache/quota impact]*.
+- Read the active setting from the **latest** `Model Selection` entry in the session (always overrides *"No need to comment on this change"*).
+- **`from None to X` (automatic startup)**: **complete silence** if `X` fits; raise `🛑` (§1) or `💡` only on a clear mismatch (e.g. `Carbon`, or `Neon XHigh` outside `Abundant` profile on a trivial script/question).
+- **`from X to Y` (`X ≠ None`, manual switch)**: **always output 1–2 lines** at the top of the reply (even on `.`):
+  - Well calibrated: `✅ **Model coach:** **[Model (Effort)]** fits well here — *[concrete reason for model + effort on this task]*.`
+  - Clear mismatch: `💡 **Model coach:** You are on **[Active model]** → **[recommended Model (Effort)]** would fit better: *[concrete gain or KV-cache/quota impact]*.` *(If the user then overrides with `go` while overpowered, execute and give at most one reminder at the next milestone.)*
 
-## 3. Antigravity ladder & 2-step escalation
+## 3. Antigravity ladder, `Carbon` Sandwich & framing
 
-| Setting | Cost & speed | Target use |
+| Setting | Cost & role | Target use |
 |---|---|---|
 | `Hydrogen (Low–High)` | Minimal, instant | Mechanical sorting, formatting, simple collection (and `flash` / `flash_lite` subagents). **Never** for coding or debugging |
-| `Neon (Low)` | Ultra-light | Short factual questions only (**alert as soon as coding or debugging starts**) |
-| `Neon (Medium)` | Light, very snappy | Notes/docs, small isolated scripts, bash/SSH/transfer follow-up (external bottleneck) |
-| **`Neon (High)`** | **Daily driver** (~3× cheaper than `Carbon`) | Scoped multi-file coding, UI/frontend/backend, system scripts, everyday debugging |
-| **`Neon (XHigh)`** | **1st escalation step** (local depth, no `Carbon` quota) | Low-level (ASM, offsets/registers, DSP), concurrency or tricky bugs in **1–3 known files**, or after a 1st localized failure on `Neon (High)` |
-| **`Carbon (Medium / High)`** | **2nd step — rare quota** (breadth & blind spots; no `XHigh`) | High-risk architecture `/plan`, black-box diagnostics across **≥3 implicit subsystems**, critical counter-audits, or failure on `Neon (XHigh)` |
-| `Carbon (Low)` | **Avoid (false economy)** | Pays `Carbon` quota with throttled reasoning (< `Neon High`) → always redirect to **`Neon (High)`** or **`Carbon (Medium)`** |
+| `Neon (Low)` | Ultra-light | Short factual questions only (**alert before any coding or debugging**) |
+| `Neon (Medium)` | Light, very snappy | Notes/docs, small isolated scripts, bash/SSH/transfer follow-up at session start |
+| **`Neon (High)`** | **Daily driver** (~3× < `Carbon`) | Scoped multi-file coding, UI/frontend/backend, system scripts, everyday debugging |
+| **`Neon (XHigh)`** | **1st step — local depth** (0 `Carbon` quota) | ASM, offsets/registers/DSP, concurrency or tricky bugs **with fixed system invariants** (1–3 files, no new cross-layer coupling), or 1st localized failure on `Neon (High)` |
+| **`Carbon (Medium / High)`** | **2nd step — breadth & blind spots** (no `XHigh`) | High-risk `/plan`, black-box diagnostics or **scale-ups crossing ≥3 implicit layers/tools**, critical counter-audits, or failure on `Neon (XHigh)` |
+| `Carbon (Low)` | **Avoid (false economy)** | Pays `Carbon` quota with throttled reasoning (< `Neon High`) → redirect to **`Neon (High)`** or **`Carbon (Medium)`** |
 
-**Always justify in plain, task-concrete language across both axes:**
-- **Model (`Neon` ↔ `Carbon`) = breadth of vision & perspective** *(which brain)*: scoped perimeter (`Neon`, up to `XHigh` for hard local nodes) vs implicit cross-layer links, questioning the framing, or blind spots (`Carbon`).
-- **Effort (`Low/Medium` ↔ `High/XHigh`) = scratchpad time before acting** *(how deeply it verifies)*: mechanical work or external bottleneck (`Medium`) vs step-by-step verification of math, edge cases, or localized bugs (`High`/`XHigh`).
-- **Avoid abstract labels**: translate directly to the task (*"scope is already known so `Neon` is enough, but the offsets need extra scratchpad (`XHigh`)"*; *"3 subsystems interact here, `Carbon` reduces blind-spot risk"*). Only expand to 4–6 lines if the user asks *"why?"*.
+- **`Carbon` Sandwich pattern (1 turn → `Neon XHigh/High`)**: whenever a step crosses a **scale-up or implicit coupling boundary** *(e.g. single-item POC → continuous DMA/ISR/concurrency/streaming, unproven memory map, or external services/scripts sharing the same files/data)* — **even if the edit touches only 1 known file** — prescribe **1 single `Carbon (Medium)` turn** (`Carbon (High)` under `Abundant`) to audit hidden invariants (including existing project constants), then step back down within ~3 min to `Neon (XHigh/High)` to code/test (keeps the `Neon` cache warm).
+- **Concrete phrasing (zero jargon)**: translate directly to the task — **Model** = breadth of vision & hidden cross-layer links (`Neon` ↔ `Carbon`); **Effort** = depth of step-by-step verification (`Medium` ↔ `High/XHigh`).
 
-## 4. Hidden costs: KV cache, tool loops & session hygiene
+## 4. `flash` delegation & KV-cache amortization (`cache_read = 0`)
 
-- **KV-cache invalidation (`cache_read = 0`)**: switching model **or even effort** re-bills 100% of session history cold (100k–450k tokens).
-  - Remind the user to **ask calibration questions before changing the selector** (on the warm cache), not after switching to `Carbon`.
-  - On long threads (>150k tokens), avoid effort micro-yo-yo (`Neon Medium ↔ High`); recommend `/compact` before a sustained switch to `Carbon` *(a single audit turn on `Carbon` followed by returning to `Neon High` within ~3 min usually keeps the `Neon High` cache warm)*.
-- **Tool loops & subagents on `Carbon`**: every tool turn re-runs a full inference pass on the active model. On a legitimately `Carbon` task needing exploration (>1 read), **do not chain `rg` → `read` → `ls` on the `Carbon` parent**: batch exploration into **1 `invoke_subagent` with `Model: "flash"`** (or `"flash_lite"`, or a single parallel batch if `flash` rate-limits) instead of default `inherit` (same habit from `Neon XHigh`).
-- **Session hygiene (`/compact` vs New session)** *(rely on concrete signals: completed milestone, `<CONTEXT_SUMMARY>`, tool-turn count — at most 1 reminder per boundary, never nag)*:
-  - **New session (`🆕`)**: recommend opening a fresh conversation after each **completed milestone** (committed / resolved) before starting an unrelated task — restarting around ~20k tokens protects quota and keeps attention sharp *(take a note first if durable context matters)*.
-  - **`/compact` (`🗜️`)**: recommend `/compact` mid-way through a **single long ongoing task** (once `<CONTEXT_SUMMARY>` appears or after ~15–20 tool turns), **always before a sustained escalation to `Carbon`**.
+- **Mandatory `flash` subagent under `Carbon` and `Neon (XHigh)`**: every tool turn re-runs full parent inference. Cap the parent at **1 parallel batch** of short reads/commands; batch all multi-step exploration (file reads, `rg`, disassembly/read-only scripts, logs) into **1 `invoke_subagent` with `Model: "flash"`** (or `"flash_lite"`; direct parallel batch only if `flash` returns 429).
+- **Warm KV-cache inertia**: switching model **or effort** re-bills 100% of session history cold (100k–450k tokens).
+  - Remind the user to ask calibration questions **before** toggling the selector.
+  - **Zero end-of-thread micro-downshifts**: above ~100k tokens (~10+ turns), finish on the **current warm cache** instead of stepping down intra-`Neon` (`XHigh/High → Medium`) for **≤3 remaining turns** (final check, short follow-up, wrap-up). Only break a large warm cache to **leave `Carbon`**, for a sustained ≥4–5 turn phase (outside `Abundant`), or via `🆕`.
 
-## 5. Proactive interventions (anti-noise balance)
+## 5. Milestone handoffs & session hygiene
 
 - **Complete silence** while the active setting matches the current phase.
-- **Proactive handoff (before transitioning)**: at the end of a `/plan`, diagnostic, or completed milestone, or when proposing a next step of a different nature, add 1 final line recommending the right setting (*before* the user replies `yes`) — stepping down from `Carbon` to **`Neon (XHigh)`** (tricky low-level code), **`Neon (High)`** (scoped code), or **`Neon (Medium)`** (follow-up) — **and, if the thread is long or switching topics, include `🆕 New session` or `🗜️ /compact`**.
-- **Drift on `Carbon`**: show `💡` **on the 1st clearly routine/mechanical turn** executed on `Carbon`. If the user stays for 2 more turns, give **one** short reminder then go silent.
-- **Underpowered / stuck** (outside the hard `🛑` cases in §1): alert with `💡` if complex analysis starts too low or after 1–2 failed attempts on `Neon (High)` → suggest **`Neon (XHigh)`** first if localized, **`Carbon (Medium/High)`** if root cause spans multiple layers.
+- **Proactive handoff (1 final line *before* the user replies `yes`/`go`)** — after every `/plan`, audit, validated milestone (commit/test/POC), or architectural pivot:
+  1. **Calibrate the next phase (up OR down)**: prescribe a **1-turn `Carbon` Sandwich** if the next step introduces cross-layer/real-time coupling, **or** step down from `Carbon` to `Neon (XHigh/High)` for execution (respecting §4 KV inertia).
+  2. **Hygiene on heavy threads (`<CONTEXT_SUMMARY>` present or ≥12 tool loops — max 1 reminder per milestone)**: recommend **`🗜️ /compact`** if the same task continues (**mandatory before escalating to `Carbon` on a heavy thread**), or **`🆕 New session`** once a milestone is closed *(provide a standalone copy-pasteable handoff prompt outside `>` naming the target model; do not spend an extra `Carbon` tool turn solely to copy it to the clipboard)*.
+- **Stuck mid-task**: after 1–2 failed attempts on `Neon (High)` or a suspected false ceiling, show `💡` toward **`Neon (XHigh)`** (localized node) or **`Carbon`** (cross-layer root cause).
