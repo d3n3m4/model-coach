@@ -30,6 +30,8 @@ cd model-coach/claude-code
 
 ## Quick usage
 
-- **Pre-flight check**: ask *"opus or fable for this?"* or *"is sonnet enough?"* — gets a 2–3 line answer with 0 tool calls.
+- **Pre-flight check (0 tools)**: ask *"opus or fable for this?"* or *"is sonnet enough?"* **before** running `/model` — gets a 2–3 line answer explaining both axes (model breadth vs effort depth).
+- **Manual switch feedback**: after switching `/model` or `/effort`, send `.` (or your prompt) to get a 1-line `✅` confirmation or `💡` tip (including catching the costly `Fable (low)` default).
 - **Well-scoped multi-step work**: use `/model opusplan` (Opus in Plan Mode via `Shift+Tab`, auto-drops to Sonnet for execution).
+- **Heavy threads & escalation**: try `/effort xhigh` or `max` on `Opus` first (warm KV cache), and run `/compact` before escalating to `Fable`.
 - **Override a `🛑` brake**: reply `go` or `force`.

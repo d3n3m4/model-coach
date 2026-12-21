@@ -1,7 +1,7 @@
 {
   "name": "model-coach",
-  "description": "Low-noise model & effort guardrail for Antigravity CLI: zero-tool pre-flight calibration, Neon High -> Neon XHigh -> Carbon escalation, and KV-cache/quota protection.",
-  "version": "1.2.0",
+  "description": "Pedagogical model & effort guardrail for Antigravity CLI: zero-tool pre-flight calibration, Helium -> Neon -> Carbon ladder, and KV-cache/quota protection.",
+  "version": "1.4.0",
   "author": {
     "name": "denema"
   }
