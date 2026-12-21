@@ -1,6 +1,6 @@
 # Model Coach for Claude Code
 
-A permanent rule (+ 2 optional `sh`/`jq` micro-hooks, ~50 lines readable at a glance, zero network calls) to calibrate **`/model`** × **`/effort`** in **Claude Code** (`Haiku 5.5`, `Sonnet 5.5`, `Opus 5.5`, `Fable 5.2`, `opusplan`) and protect your `5h / 7d` quota or API spend. Replies automatically in your language.
+A permanent rule (+ 2 optional `sh`/`jq` micro-hooks, ~50 lines each, readable at a glance, zero network calls) to calibrate **`/model`** × **`/effort`** in **Claude Code** (`Haiku 5.5`, `Sonnet 5.5`, `Opus 5.5`, `Fable 5.2`, `opusplan`), protect your `5h / 7d` quota or API spend, and build your intuition until the coach stays silent. Replies automatically in your language.
 
 ## Two install options
 

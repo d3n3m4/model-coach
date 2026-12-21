@@ -31,6 +31,10 @@ Most people fall into one of two traps: leaving the flagship model running on ro
 You:   fable or opus for this?
 Coach: Opus (high) — fixed scope, localized race condition; bump to xhigh first (keeps KV cache warm) before paying Fable's 2× cold cache write.   [0 tool calls]
 
+# [Claude Code] Costly-trap & quota check — catches Fable's low default on a tight window
+You:   [switches manually to Fable (low), 5h quota at 78%] .
+Coach: 💡 Model coach: You are on Fable (low) [5h 78%] → /model opus + /effort high fits better: Fable low pays 2× cold cache write with throttled reasoning.
+
 # [Antigravity] Manual switch confirmation — reinforces your instinct in 1 line
 You:   [switches manually to Neon (High)] .
 Coach: ✅ Model coach: Neon (High) fits well here — scoped multi-file UI refactor with clear specs.
@@ -38,9 +42,6 @@ Coach: ✅ Model coach: Neon (High) fits well here — scoped multi-file UI refa
 # [Antigravity] Emergency brake — catches an accidental flagship tool loop before burning quota
 You:   [still on Carbon after a plan] implement step 2
 Coach: 🛑 Model guardrail: You are on Carbon (High) for scoped implementation → switch to Neon (High) then . (or go to override).   [0 tool calls]
-
-# [Antigravity] Proactive handoff — reminds you to step down & compact at a milestone
-Coach: (end of audit) Next phase is scoped coding → step down to Neon (High) and run 🗜️ /compact first (heavy thread).
 ```
 
 ## Supported CLIs

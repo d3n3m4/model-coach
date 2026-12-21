@@ -28,10 +28,13 @@ case "$sid" in
 esac
 
 # Optional chaining of a pre-existing statusLine command recorded at install time
-if [ -s "$here/statusline-chain" ]; then
+if [ -z "${MODEL_COACH_CHAINED:-}" ] && [ -s "$here/statusline-chain" ]; then
   chain=$(cat "$here/statusline-chain")
-  printf '%s' "$in" | sh -c "$chain"
-  exit $?
+  case "$chain" in
+    *model-coach/statusline.sh*|*model-coach/ligne-etat.sh*) ;;
+    *) printf '%s' "$in" | MODEL_COACH_CHAINED=1 sh -c "$chain"
+       exit $? ;;
+  esac
 fi
 
 printf '%s' "$in" | jq -r '

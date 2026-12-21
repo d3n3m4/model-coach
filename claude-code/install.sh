@@ -36,14 +36,16 @@ fi
 
 # Preserve any pre-existing statusLine command by chaining it via statusline-chain
 existing_status=$(jq -r 'if (.statusLine.type == "command") then (.statusLine.command // "") else "" end' "$SETTINGS")
-if [ -n "$existing_status" ] && [ "$existing_status" != "$HOOK_STATUS" ]; then
-  printf '%s\n' "$existing_status" > "$CHAIN_FILE"
-fi
+case "$existing_status" in
+  ''|"$HOOK_STATUS"|*model-coach/statusline.sh*|*model-coach/ligne-etat.sh*) ;;
+  *) printf '%s\n' "$existing_status" > "$CHAIN_FILE" ;;
+esac
 
 jq --arg prompt "$HOOK_PROMPT" --arg status "$HOOK_STATUS" '
   .hooks = (.hooks // {})
   | .hooks.UserPromptSubmit = (
       (.hooks.UserPromptSubmit // [])
+      | map(select(((.hooks // []) | any(.[]; (.command // "") | endswith("/hooks/model-coach/invite.sh"))) | not))
       | if any(.[]; (.hooks // []) | any(.[]; .command == $prompt)) then .
         else . + [{matcher: "", hooks: [{type: "command", command: $prompt}]}]
         end
