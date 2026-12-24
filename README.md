@@ -27,14 +27,6 @@ Most people fall into one of two traps: leaving the flagship model running on ro
 ## What it looks like
 
 ```text
-# [Claude Code] Pre-flight check — explains both axes + KV cache before you switch
-You:   fable or opus for this?
-Coach: Opus (high) — fixed scope, localized race condition; bump to xhigh first (keeps KV cache warm) before paying Fable's 2× cold cache write.   [0 tool calls]
-
-# [Claude Code] Costly-trap & quota check — catches Fable's low default on a tight window
-You:   [switches manually to Fable (low), 5h quota at 78%] .
-Coach: 💡 Model coach: You are on Fable (low) [5h 78%] → /model opus + /effort high fits better: Fable low pays 2× cold cache write with throttled reasoning.
-
 # [Antigravity] Manual switch confirmation — reinforces your instinct in 1 line
 You:   [switches manually to Neon (High)] .
 Coach: ✅ Model coach: Neon (High) fits well here — scoped multi-file UI refactor with clear specs.
@@ -42,31 +34,43 @@ Coach: ✅ Model coach: Neon (High) fits well here — scoped multi-file UI refa
 # [Antigravity] Emergency brake — catches an accidental flagship tool loop before burning quota
 You:   [still on Carbon after a plan] implement step 2
 Coach: 🛑 Model guardrail: You are on Carbon (High) for scoped implementation → switch to Neon (High) then . (or go to override).   [0 tool calls]
+
+# [Antigravity] One-shot Carbon Sandwich — pre-loads coupled files, then 1 surgical Carbon turn
+Coach: Ready to audit the cross-service coupling on Carbon without leaving Neon:
+       /model gemini-4-carbon-high Audit the shared state lock and failure modes above.
+
+# [Claude Code] Pre-flight check — explains both axes + KV cache before you switch
+You:   sonnet or opus xhigh for this?
+Coach: Opus 5.6 (high) first — localized race condition on a warm Opus thread; scale /effort up to xhigh (keeps KV cache warm) rather than switching models.   [0 tool calls]
+
+# [Claude Code] Quota & drift check — catches an overpowered legacy/max setting on routine work
+You:   [switches manually to Fable (low), 5h quota at 78%] .
+Coach: 💡 Model coach: You are on Fable (low) [5h 78%] → /model opus + /effort medium fits better: Opus 5.6 beats legacy Fable 5.2 at half the price without throttled reasoning.
 ```
 
 ## Supported CLIs
 
-| Tool | Directory | Lineup covered | Mechanism |
-|---|---|---|---|
-| **Claude Code** (`≥ 2.1`) | [`claude-code/`](claude-code/) | `Haiku 5.5` / `Sonnet 5.5` / `Opus 5.5` / `Fable 5.2` + `opusplan` × `/effort` (`low` → `max`) | Plain-text rule **or** + 2 tiny `sh`/`jq` hooks (live effort, context & `5h / 7d` quota detection, zero network calls) |
-| **Antigravity CLI** (`agy`) | [`antigravity/`](antigravity/) | `Helium (Medium → XHigh)` / `Neon (Low → XHigh)` / `Carbon (Medium / High)` *(+ legacy `Hydrogen` guardrails)* | 100% plain-text plugin (**zero scripts**, reads native `<USER_SETTINGS_CHANGE>`, supports `Standard` / `Abundant` / `Eco` quota profiles) |
+| Tool | Directory | Status | Lineup covered | Mechanism |
+|---|---|---|---|---|
+| **Antigravity CLI** (`agy`) | [`antigravity/`](antigravity/) | **Active focus** | `Helium (Medium → XHigh)` / `Neon (Low → XHigh)` / `Carbon (Medium / High)` *(+ one-shot `/model` Sandwich & legacy `Hydrogen` guardrails)* | 100% plain-text plugin (**zero scripts**, reads native `<USER_SETTINGS_CHANGE>`, supports `Standard` / `Abundant` / `Eco` quota profiles) |
+| **Claude Code** (`≥ 2.1`) | [`claude-code/`](claude-code/) | *Maintenance mode* | `Haiku 5.5` / `Sonnet 5.6` / `Opus 5.6` + `opusplan` × `/effort` (`low` → `max`) *(+ legacy `Fable 5.2` guard)* | Plain-text rule **or** + 2 tiny `sh`/`jq` hooks (live effort, context & `5h / 7d` quota detection, zero network calls) |
 
 ## What you get
 
-- **Zero-tool pre-flight circuit breaker (`?`)**: asking *"fable or opus?"*, *"carbon or neon?"*, or *"what effort?"* returns a 2–3 line recommendation and stops immediately without running any tools or burning tokens.
-- **Emergency brake (`🛑`) & costly-trap guard**: halts before coding/debugging/trade-offs on an underpowered tier (`Haiku` / `Hydrogen` / `Helium Low` / `Neon Low`), before chaining routine tool loops on the top tier (`Fable` / `Carbon`), and flags false-economy defaults (`Fable low` in Claude Code, `Carbon low` in Antigravity).
-- **Structured escalation & `Carbon` Sandwich**: climbs cheap-to-deep (`Sonnet → Opus → Opus xhigh/max → Fable` or `Helium → Neon High → Neon XHigh → Carbon`), and in Antigravity prescribes a surgical **1-turn `Carbon` Sandwich** before risky scale-ups or coupled architecture/UX trade-offs, then steps straight back down to `Neon` to implement.
+- **Zero-tool pre-flight circuit breaker (`?`)**: asking *"carbon or neon?"*, *"sonnet or opus?"*, or *"what effort?"* returns a 2–3 line recommendation and stops immediately without running any tools or burning tokens.
+- **Emergency brake (`🛑`) & costly-trap guard**: halts before coding/debugging/trade-offs on an underpowered tier (`Haiku` / `Hydrogen` / `Helium Low` / `Neon Low`, plus `Neon High` on critical low-level patches or `Abundant` cross-tool trade-offs), before chaining routine tool loops on the top tier (`Carbon` / `Opus xhigh`/`max` / legacy `Fable`), and flags false-economy defaults (`Carbon low` in Antigravity, legacy `Fable low` in Claude Code).
+- **Structured escalation & one-shot `Carbon` Sandwich**: climbs cheap-to-deep (`Helium → Neon High → Neon XHigh → Carbon` or `Sonnet 5.6 → Opus 5.6 → Opus xhigh/max`), and in Antigravity pre-loads coupled files on `Neon` then hands off a native one-shot **`/model gemini-4-carbon-high <prompt>`** (`gemini-4-carbon-medium` on `Standard`) for 1 surgical `Carbon` audit turn with automatic return to `Neon`.
 - **Platform-accurate KV-cache awareness**:
-  - **Claude Code**: bump `/effort` on `Opus` (`xhigh`/`max`) with a warm cache before paying Fable's `2×` cold cache write.
   - **Antigravity**: avoid wasteful end-of-thread micro-downshifts once the thread is warm (`>100k` tokens), since toggling effort also invalidates the cache.
-- **Scout, never judge (`haiku` / `Gemini Helium (High)` subagents)**: offloads multi-step search/reading to a lightweight subagent when the parent is expensive, **while requiring the parent to directly read the 3–6 critical files** (coupled neighbors + real config/state files) before any architecture, coupling, or feature decision.
-- **Proactive milestone handoffs & session hygiene**: one final line after plans, audits, or milestones to calibrate the next phase (up or down), trigger **`🗜️ /compact`** before escalating on a heavy thread, or recommend **`🆕 /clear`** / a fresh session with a ready-to-paste handoff prompt.
+  - **Claude Code**: scale `/effort` on `Opus 5.6` (`medium → high → xhigh/max`) with a warm cache instead of paying a cold `/model` switch.
+- **Scout, never judge (`Gemini Helium (High)` / `haiku` subagents)**: offloads multi-step search/reading to a lightweight subagent when the parent is expensive, **while requiring the parent to directly read the 3–6 critical files** (coupled neighbors + real config/state files) before any architecture, coupling, or feature decision.
+- **Proactive milestone handoffs & session hygiene**: one final line after plans, audits, or milestones to calibrate the next phase (up or down), trigger **`🗜️ /compact`** before escalating on a heavy thread (`≥15` user turns or `≥12` tool loops), or recommend **`🆕 /clear`** / a fresh session with a ready-to-paste handoff prompt.
 - **Configurable quota profiles (`agy`)**: tune aggressiveness with 1 line in `GEMINI.md` (`Standard` default, `Abundant` for multi-account/Ultra, `Eco` for tight limits) without modifying plugin files.
 
 ## Quick install
 
-- **Claude Code**: see [`claude-code/README.md`](claude-code/README.md) (Option A plain-text only with zero scripts, or Option B full setup with live hooks).
 - **Antigravity (`agy`)**: see [`antigravity/README.md`](antigravity/README.md) (copy 2 plain-text files, 10 seconds).
+- **Claude Code**: see [`claude-code/README.md`](claude-code/README.md) (Option A plain-text only with zero scripts, or Option B full setup with live hooks).
 
 ## License
 
