@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset=".github/assets/banner-light.svg">
-    <img alt="model-coach — low-noise model &amp; effort guardrail" src=".github/assets/banner-light.svg" width="460">
+    <img alt="model-coach — low-noise model &amp; effort guardrail" src=".github/assets/banner-light.svg" width="440">
   </picture>
 </p>
 
@@ -55,7 +55,7 @@ Coach: 🛑 Model guardrail: You are on Carbon (High) for scoped implementation 
 
 # [Antigravity] One-shot Carbon Sandwich — pre-loads coupled files, then 1 surgical Carbon turn
 Coach: Ready to audit the cross-service coupling on Carbon without leaving Neon:
-       /model gemini-4-carbon-high Audit the shared state lock and failure modes above.
+       /model gemini-4-carbon-medium Audit the shared state lock and failure modes above.   (carbon-high on Abundant)
 
 # [Claude Code] Pre-flight check — explains both axes + KV cache before you switch
 You:   sonnet or opus xhigh for this?
@@ -74,7 +74,7 @@ flowchart LR
     T -->|"Light / scout"| H["Helium (M–H)<br/>Haiku 5.5"]
     T -->|"Scoped build / debug"| N["Neon (H / XH)<br/>Sonnet / Opus 5.6"]
     T -->|"Scale-up / coupled trade-off"| P["Pre-load coupled files<br/>on current thread"]
-    P --> C["1-turn Carbon Sandwich<br/>/model gemini-4-carbon-high"]
+    P --> C["1-turn Carbon Sandwich<br/>/model gemini-4-carbon-medium"]
     C -->|"auto-restores Neon"| N
 ```
 
@@ -111,7 +111,7 @@ Most people fall into one of two traps: leaving the flagship model running on ro
 
 - **Zero-tool pre-flight circuit breaker (`?`)**: asking *"carbon or neon?"*, *"sonnet or opus?"*, or *"what effort?"* returns a 2–3 line recommendation and stops immediately without running any tools or burning tokens.
 - **Emergency brake (`🛑`) & costly-trap guard**: halts before coding/debugging/trade-offs on an underpowered tier (`Haiku` / `Hydrogen` / `Helium Low` / `Neon Low`, plus `Neon High` on critical low-level patches or `Abundant` cross-tool trade-offs), before chaining routine tool loops on the top tier (`Carbon` / `Opus xhigh`/`max` / legacy `Fable`), and flags false-economy defaults (`Carbon low` in Antigravity, legacy `Fable low` in Claude Code).
-- **Structured escalation & one-shot `Carbon` Sandwich**: climbs cheap-to-deep (`Helium → Neon High → Neon XHigh → Carbon` or `Sonnet 5.6 → Opus 5.6 → Opus xhigh/max`), and in Antigravity pre-loads coupled files on `Neon` then hands off a native one-shot **`/model gemini-4-carbon-high <prompt>`** (`gemini-4-carbon-medium` on `Standard`) for 1 surgical `Carbon` audit turn with automatic return to `Neon`.
+- **Structured escalation & one-shot `Carbon` Sandwich**: climbs cheap-to-deep (`Helium → Neon High → Neon XHigh → Carbon` or `Sonnet 5.6 → Opus 5.6 → Opus xhigh/max`), and in Antigravity pre-loads coupled files on `Neon` then hands off a native one-shot **`/model gemini-4-carbon-medium <prompt>`** (`gemini-4-carbon-high` under `Abundant`) for 1 surgical `Carbon` audit turn with automatic return to `Neon`.
 - **Platform-accurate KV-cache awareness**:
   - **Antigravity**: avoid wasteful end-of-thread micro-downshifts once the thread is warm (`>100k` tokens), since toggling effort also invalidates the cache.
   - **Claude Code**: scale `/effort` on `Opus 5.6` (`medium → high → xhigh/max`) with a warm cache instead of paying a cold `/model` switch.
