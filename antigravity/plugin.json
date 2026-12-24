@@ -1,7 +1,7 @@
 {
   "name": "model-coach",
   "description": "Pedagogical model & effort guardrail for Antigravity CLI: zero-tool pre-flight calibration, Helium -> Neon -> Carbon ladder, one-shot Carbon Sandwich, and KV-cache/quota protection.",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "author": {
     "name": "denema"
   }
